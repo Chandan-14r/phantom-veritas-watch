@@ -1,0 +1,7 @@
+node_modules
+dist
+_zips
+_extracted
+.vercel
+server/state.json
+.env

@@ -1,0 +1,436 @@
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --pv-bg: #1c1c1c;
+  --pv-surface: rgba(20, 20, 26, 0.88);
+  --pv-border: rgba(255, 255, 255, 0.11);
+  --pv-lavender: #ab9ff2;
+  --pv-emerald: #10b981;
+  --pv-amber: #f59e0b;
+  --pv-rose: #f43f5e;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: #1c1c1c;
+  color: #f5f5f7;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Hide SSR fallback notice once interactive React HUD takes over, keeping it in DOM for scrapers */
+body.pv-hydrated #veritas-ssr-notice {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Keep each section wrapper isolated so negative z-index layers stay contained */
+.section-stack {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: #f5f2ff;
+}
+
+.newsletter-and-footer-root {
+  padding-bottom: 72px;
+  background: #f5f2ff;
+}
+
+/* === LIVE PROTOCOL NOTICE STRIP === */
+.pv-banner {
+  position: relative;
+  z-index: 40;
+  width: 100%;
+  border-bottom: 1px solid var(--pv-border);
+  background: linear-gradient(90deg, #16151f 0%, #1e1c2b 50%, #16151f 100%);
+  color: #f4f4f8;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  transition: border-color 220ms ease, background 220ms ease;
+}
+
+.pv-banner[data-severity="WARNING"] {
+  border-bottom-color: rgba(245, 158, 11, 0.45);
+  background: linear-gradient(90deg, #1e1912 0%, #2a2112 50%, #1e1912 100%);
+}
+
+.pv-banner[data-severity="CRITICAL"] {
+  border-bottom-color: rgba(244, 63, 94, 0.58);
+  background: linear-gradient(90deg, #241218 0%, #34131e 50%, #241218 100%);
+}
+
+.pv-banner-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pv-banner-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pv-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid rgba(171, 159, 242, 0.38);
+  background: rgba(171, 159, 242, 0.14);
+  color: #d6cffc;
+}
+
+.pv-banner[data-severity="WARNING"] .pv-pill {
+  border-color: rgba(245, 158, 11, 0.5);
+  background: rgba(245, 158, 11, 0.16);
+  color: #fcd34d;
+}
+
+.pv-banner[data-severity="CRITICAL"] .pv-pill {
+  border-color: rgba(244, 63, 94, 0.6);
+  background: rgba(244, 63, 94, 0.2);
+  color: #fda4af;
+}
+
+.pv-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--pv-emerald);
+  box-shadow: 0 0 10px rgba(16, 185, 129, 0.75);
+}
+
+.pv-banner[data-severity="WARNING"] .pv-dot {
+  background: var(--pv-amber);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.8);
+}
+
+.pv-banner[data-severity="CRITICAL"] .pv-dot {
+  background: var(--pv-rose);
+  box-shadow: 0 0 12px rgba(244, 63, 94, 0.9);
+  animation: pv-pulse 1s var(--ease-out) infinite alternate;
+}
+
+@keyframes pv-pulse {
+  from { opacity: 0.55; transform: scale(0.92); }
+  to { opacity: 1; transform: scale(1.18); }
+}
+
+.pv-banner-headline {
+  margin: 0;
+  font-size: clamp(16px, 2vw, 21px);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+}
+
+.pv-banner-msg {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: rgba(240, 240, 248, 0.84);
+  max-width: 920px;
+}
+
+.pv-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.pv-metric {
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(12, 12, 18, 0.52);
+  padding: 9px 13px;
+}
+
+.pv-metric-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(226, 226, 240, 0.56);
+}
+
+.pv-metric-val {
+  margin-top: 3px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+}
+
+.pv-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(171, 159, 242, 0.35);
+  background: rgba(171, 159, 242, 0.14);
+  color: #ece8ff;
+  padding: 6px 13px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 140ms ease;
+}
+
+.pv-action-btn:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pv-action-btn:hover {
+    background: rgba(171, 159, 242, 0.24);
+  }
+}
+
+/* === FLOATING CONTROL PILL === */
+.pv-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 9900;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(171, 159, 242, 0.45);
+  background: rgba(22, 20, 32, 0.92);
+  backdrop-filter: blur(14px);
+  color: #f5f3ff;
+  padding: 10px 16px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 12.5px;
+  font-weight: 650;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.48);
+  cursor: pointer;
+  transition: transform 150ms var(--ease-out), background-color 150ms ease;
+}
+
+.pv-fab:active {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pv-fab:hover {
+    background: rgba(34, 30, 52, 0.96);
+  }
+}
+
+/* === SLIDE-OVER LIVE EDITOR & CHEAT CODE DRAWER === */
+.pv-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9950;
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(4px);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.pv-drawer {
+  width: min(460px, 100vw);
+  height: 100%;
+  background: #13131a;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  color: #f4f4f8;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  display: flex;
+  flex-direction: column;
+  box-shadow: -20px 0 60px rgba(0, 0, 0, 0.55);
+}
+
+.pv-drawer-head {
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pv-drawer-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 20px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pv-field label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(226, 226, 240, 0.65);
+  margin-bottom: 6px;
+}
+
+.pv-input,
+.pv-textarea,
+.pv-select {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  padding: 9px 11px;
+  outline: none;
+  transition: border-color 140ms ease;
+}
+
+.pv-input:focus,
+.pv-textarea:focus,
+.pv-select:focus {
+  border-color: var(--pv-lavender);
+}
+
+.pv-textarea {
+  resize: vertical;
+  min-height: 76px;
+}
+
+.pv-presets {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pv-preset-btn {
+  text-align: left;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  background: rgba(255, 255, 255, 0.035);
+  color: #f4f4f8;
+  padding: 9px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out), border-color 140ms ease, background-color 140ms ease;
+}
+
+.pv-preset-btn:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pv-preset-btn:hover {
+    border-color: rgba(171, 159, 242, 0.55);
+    background: rgba(171, 159, 242, 0.1);
+  }
+}
+
+.pv-btn-primary {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 12px;
+  background: #ab9ff2;
+  color: #14121d;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 11px 16px;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out), opacity 140ms ease;
+}
+
+.pv-btn-primary:active {
+  transform: scale(0.97);
+}
+
+.pv-btn-cheat {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgba(244, 63, 94, 0.55);
+  border-radius: 12px;
+  background: rgba(244, 63, 94, 0.18);
+  color: #fecdd3;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: transform 140ms var(--ease-out), background-color 140ms ease;
+}
+
+.pv-btn-cheat:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pv-btn-cheat:hover {
+    background: rgba(244, 63, 94, 0.28);
+  }
+}
+
+/* === REAL-TIME ALERT TOAST === */
+.pv-toast {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  z-index: 9999;
+  width: min(460px, calc(100vw - 40px));
+  border-radius: 16px;
+  border: 1px solid rgba(171, 159, 242, 0.48);
+  background: rgba(18, 17, 26, 0.96);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.62);
+  padding: 14px 16px;
+  color: #ffffff;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.pv-toast[data-severity="CRITICAL"] {
+  border-color: rgba(244, 63, 94, 0.72);
+}
+
+.pv-toast[data-severity="WARNING"] {
+  border-color: rgba(245, 158, 11, 0.65);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pv-dot,
+  .pv-banner,
+  .pv-fab,
+  .pv-action-btn,
+  .pv-preset-btn,
+  .pv-btn-primary,
+  .pv-btn-cheat {
+    animation: none !important;
+    transition: none !important;
+  }
+}
