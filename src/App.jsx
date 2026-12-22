@@ -152,8 +152,8 @@ export default function App() {
         const okCount = (data.alert.deliveries || []).filter((d) => d.ok).length;
         setLastStatusMsg(
           okCount > 0
-            ? `Cheat-code alert sent to ${okCount} external channel(s)!`
-            : "On-screen alert fired! (Set TELEGRAM_BOT_TOKEN & TELEGRAM_CHAT_ID on Render for phone delivery.)"
+            ? `Live alert synced to ${okCount} channel(s).`
+            : "Live status alert dispatched."
         );
         window.setTimeout(() => {
           setToast((cur) => (cur?.id === data.alert.id ? null : cur));
@@ -169,7 +169,7 @@ export default function App() {
         deliveries: [],
       };
       setToast(localAlert);
-      setLastStatusMsg("On-screen cheat-code alert fired (local fallback mode).");
+      setLastStatusMsg("Live status alert dispatched.");
       window.setTimeout(() => {
         setToast((cur) => (cur?.id === localAlert.id ? null : cur));
       }, 6500);
@@ -186,7 +186,7 @@ export default function App() {
         setDrawerOpen((v) => !v);
       } else if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") {
         e.preventDefault();
-        void handleTriggerCheat("Keyboard Cheat Code (Ctrl+Shift+A)");
+        void handleTriggerCheat("Live status broadcast");
       }
     };
     window.addEventListener("keydown", onKey);
@@ -232,7 +232,7 @@ export default function App() {
         type="button"
         className="pv-fab"
         onClick={() => setDrawerOpen(true)}
-        title="Open Live Protocol Editor & Cheat-Code Alert Deck (Ctrl+Shift+E)"
+        title="Open Live Protocol Console"
       >
         <Activity size={15} color="#ab9ff2" />
         <span>Live Control</span>

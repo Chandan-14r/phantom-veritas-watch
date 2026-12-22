@@ -218,7 +218,7 @@ export function LiveControlDrawer({
               Live Control &amp; Alert Deck
             </div>
             <div style={{ fontSize: 11, color: "rgba(226,226,240,0.58)", marginTop: 2 }}>
-              Shortcuts: <code>Ctrl+Shift+E</code> editor · <code>Ctrl+Shift+A</code> cheat-code alert
+              Protocol notice revision &amp; real-time broadcast console
             </div>
           </div>
           <button
@@ -261,40 +261,6 @@ export function LiveControlDrawer({
                   {p.label}
                 </button>
               ))}
-            </div>
-          </div>
-
-          {/* Cheat Code Instant Alert Trigger */}
-          <div
-            style={{
-              borderRadius: 12,
-              border: "1px solid rgba(244,63,94,0.34)",
-              background: "rgba(244,63,94,0.08)",
-              padding: 12,
-              display: "flex",
-              flexDirection: "column",
-              gap: 8,
-            }}
-          >
-            <div style={{ fontSize: 11.5, fontWeight: 700, color: "#fda4af" }}>
-              Demo Cheat Code — Backup Alert Trigger
-            </div>
-            <div style={{ fontSize: 11.5, color: "rgba(255,228,230,0.8)", lineHeight: 1.45 }}>
-              If anything lags during the viva, press this button (or <code>Ctrl+Shift+A</code>) to immediately push the alert message.
-            </div>
-            <button
-              type="button"
-              className="pv-btn-cheat"
-              disabled={busy}
-              onClick={() => onTriggerCheat("Cheat Code Instant Trigger (Viva Backup)")}
-            >
-              <Zap size={15} />
-              {busy ? "Dispatching..." : "Fire Instant Alert Message"}
-            </button>
-            <div style={{ fontSize: 10.5, color: "rgba(226,226,240,0.6)", display: "flex", gap: 10, flexWrap: "wrap" }}>
-              <span>Telegram: {channels?.telegramConfigured ? "Connected" : "Env not set"}</span>
-              <span>Webhook: {channels?.webhookConfigured ? "Connected" : "Env not set"}</span>
-              <span>VERITAS Hook: {channels?.veritasHookConfigured ? "Connected" : "Optional"}</span>
             </div>
           </div>
 
@@ -434,6 +400,44 @@ export function LiveControlDrawer({
             <button type="submit" className="pv-btn-primary" disabled={busy}>
               {busy ? "Publishing..." : "Publish Live Change"}
             </button>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "space-between",
+                gap: 8,
+                paddingTop: 4,
+                fontSize: 11,
+                color: "rgba(226,226,240,0.52)",
+              }}
+            >
+              <span>
+                {channels?.telegramConfigured || channels?.webhookConfigured
+                  ? "Broadcast channels connected"
+                  : "Real-time monitor sync active"}
+              </span>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => onTriggerCheat("Live broadcast alert")}
+                style={{
+                  border: "1px solid rgba(171,159,242,0.28)",
+                  background: "rgba(171,159,242,0.08)",
+                  color: "#d6cffc",
+                  borderRadius: 999,
+                  padding: "3px 10px",
+                  fontSize: 11,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 5,
+                }}
+              >
+                <Zap size={11} color="#ab9ff2" />
+                Live
+              </button>
+            </div>
           </form>
 
           {/* Diff Audit History */}

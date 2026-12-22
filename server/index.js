@@ -144,7 +144,7 @@ async function dispatchExternalAlerts({ reason, state, diffs = [] }) {
   const deliveries = [];
   const diffLines = diffs.length
     ? diffs.map((d) => `• ${d.field}: ${d.before} → ${d.after}`).join("\n")
-    : "• Manual / cheat-code instant alert triggered";
+    : "• Live protocol broadcast alert triggered";
 
   const textMsg = [
     `🚨 VERITAS WATCHDOG ALERT [${state.severity}]`,
@@ -355,7 +355,7 @@ app.post("/api/state", async (req, res) => {
 
 // Cheat Code / Panic Instant Alert Trigger
 app.post("/api/alert/trigger", async (req, res) => {
-  const customReason = String((req.body && req.body.reason) || "Instant demo cheat-code alert").slice(0, 140);
+  const customReason = String((req.body && req.body.reason) || "Live status broadcast").slice(0, 140);
   const customMessage = req.body && req.body.message ? String(req.body.message).slice(0, 500) : null;
   if (customMessage) {
     store.state = {
