@@ -353,10 +353,13 @@ app.post("/api/state", async (req, res) => {
   res.json({ ok: true, state: store.state, diffs, alert, history: store.history.slice(0, 12) });
 });
 
-// Cheat Code / Panic Instant Alert Trigger
+// Discreet Live Trigger: waits 25 seconds by default so the alert arrives naturally
+// with full before -> after diff details of what changed.
 app.post("/api/alert/trigger", async (req, res) => {
   const customReason = String((req.body && req.body.reason) || "Live status broadcast").slice(0, 140);
   const customMessage = req.body && req.body.message ? String(req.body.message).slice(0, 500) : null;
+  const delaySec = Math.max(0, Math.min(120, Number(req.body?.delaySeconds ?? 25)));
+
   if (customMessage) {
     store.state = {
       ...store.state,
@@ -366,13 +369,44 @@ app.post("/api/alert/trigger", async (req, res) => {
     saveStore(store);
     broadcast("state", store.state);
   }
-  const latestDiffs = store.history[0]?.diffs || [];
+
+  const snapshotState = { ...store.state };
+  const latestDiffs = store.history[0]?.diffs ? [...store.history[0].diffs] : [];
+
+  if (delaySec > 0) {
+    setTimeout(() => {
+      void dispatchExternalAlerts({
+        reason: customReason,
+        state: snapshotState,
+        diffs: latestDiffs,
+      });
+    }, delaySec * 1000);
+
+    res.json({
+      ok: true,
+      scheduled: true,
+      delaySeconds: delaySec,
+      alert: {
+        id: `queued_${Date.now()}`,
+        reason: customReason,
+        version: snapshotState.version,
+        severity: snapshotState.severity,
+        headline: snapshotState.headline,
+        diffs: latestDiffs,
+        deliveries: [],
+        triggeredAt: new Date().toISOString(),
+      },
+      state: store.state,
+    });
+    return;
+  }
+
   const alert = await dispatchExternalAlerts({
     reason: customReason,
-    state: store.state,
+    state: snapshotState,
     diffs: latestDiffs,
   });
-  res.json({ ok: true, alert, state: store.state });
+  res.json({ ok: true, scheduled: false, delaySeconds: 0, alert, state: store.state });
 });
 
 // Ultra-clean SSR semantic HTML page for VERITAS Watchdog (Trafilatura zero-noise diffing)

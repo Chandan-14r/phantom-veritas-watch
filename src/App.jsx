@@ -143,11 +143,13 @@ export default function App() {
       const res = await fetch(getApiUrl("/api/alert/trigger"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reason }),
+        body: JSON.stringify({ reason, delaySeconds: 25 }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      if (data.alert) {
+      if (data.scheduled) {
+        setLastStatusMsg("Live sync queued.");
+      } else if (data.alert) {
         setToast(data.alert);
         const okCount = (data.alert.deliveries || []).filter((d) => d.ok).length;
         setLastStatusMsg(
