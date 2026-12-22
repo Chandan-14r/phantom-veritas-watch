@@ -409,8 +409,12 @@ app.get("/notice", (_req, res) => {
 if (fs.existsSync(DIST_DIR)) {
   app.use(express.static(DIST_DIR, { index: false }));
 
-  // SSR-inject live monitored notice into index.html so non-JS HTTP scrapers (VERITAS Watchdog) see every change!
-  app.get("/{*splat}", (_req, res) => {
+  // Express 5 wildcard catch-all: SSR-inject live monitored notice into index.html
+  // so non-JS HTTP scrapers (VERITAS Watchdog) see every change!
+  app.use((req, res, next) => {
+    if (req.method !== "GET" || req.path.startsWith("/api/") || req.path === "/notice") {
+      return next();
+    }
     const indexPath = path.join(DIST_DIR, "index.html");
     if (!fs.existsSync(indexPath)) {
       res.status(404).send("Build not found. Run npm run build first.");
