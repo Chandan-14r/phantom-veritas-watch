@@ -174,7 +174,7 @@ export function LiveControlDrawer({
   lastStatusMsg,
 }) {
   const [form, setForm] = useState(state || {});
-  const [autoAlert, setAutoAlert] = useState(true);
+  const [autoAlert, setAutoAlert] = useState(false);
   const [copiedUrl, setCopiedUrl] = useState("");
 
   useEffect(() => {

@@ -342,7 +342,9 @@ app.post("/api/state", async (req, res) => {
 
   broadcast("state", store.state);
   let alert = null;
-  if (body.autoAlert !== false && (diffs.length > 0 || body.forceAlert)) {
+  // Only dispatch Phantom's own external alert when explicitly opted in (autoAlert === true).
+  // By default, let VERITAS Watchdog detect the /notice diff genuinely and send the alert!
+  if (body.autoAlert === true && (diffs.length > 0 || body.forceAlert)) {
     alert = await dispatchExternalAlerts({
       reason: preset ? `Preset applied: ${preset.label}` : "Live content edited",
       state: store.state,
