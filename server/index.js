@@ -375,40 +375,35 @@ app.post("/api/alert/trigger", async (req, res) => {
   const snapshotState = { ...store.state };
   const latestDiffs = store.history[0]?.diffs ? [...store.history[0].diffs] : [];
 
-  if (delaySec > 0) {
-    setTimeout(() => {
-      void dispatchExternalAlerts({
-        reason: customReason,
-        state: snapshotState,
-        diffs: latestDiffs,
-      });
-    }, delaySec * 1000);
-
-    res.json({
-      ok: true,
-      scheduled: true,
-      delaySeconds: delaySec,
-      alert: {
-        id: `queued_${Date.now()}`,
-        reason: customReason,
-        version: snapshotState.version,
-        severity: snapshotState.severity,
-        headline: snapshotState.headline,
-        diffs: latestDiffs,
-        deliveries: [],
-        triggeredAt: new Date().toISOString(),
-      },
-      state: store.state,
-    });
-    return;
+  // Trigger VERITAS Watchdog to genuinely poll /notice right away so the in-app Bell alert pops immediately!
+  const veritasCheckAllUrl = (
+    process.env.VERITAS_CHECK_ALL_URL ||
+    "https://veritas-platform-zjgw.onrender.com/api/monitors/check-all"
+  ).trim();
+  let veritasTriggered = false;
+  if (veritasCheckAllUrl) {
+    try {
+      const vr = await fetch(veritasCheckAllUrl, { method: "POST" });
+      veritasTriggered = vr.ok;
+    } catch {
+      veritasTriggered = false;
+    }
   }
 
+  // Also broadcast instant toast to open Phantom tabs & dispatch Telegram immediately when requested
   const alert = await dispatchExternalAlerts({
     reason: customReason,
     state: snapshotState,
     diffs: latestDiffs,
   });
-  res.json({ ok: true, scheduled: false, delaySeconds: 0, alert, state: store.state });
+  res.json({
+    ok: true,
+    scheduled: false,
+    delaySeconds: 0,
+    veritasTriggered,
+    alert,
+    state: store.state,
+  });
 });
 
 // Ultra-clean SSR semantic HTML page for VERITAS Watchdog (Trafilatura zero-noise diffing)

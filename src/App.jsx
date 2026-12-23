@@ -143,7 +143,7 @@ export default function App() {
       const res = await fetch(getApiUrl("/api/alert/trigger"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ reason, delaySeconds: 25 }),
+        body: JSON.stringify({ reason, delaySeconds: 0 }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
